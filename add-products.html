@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Sample Products - E-Bazaar</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #FFF5F0;
+        }
+
+        h1 {
+            color: #FF6B35;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        #status {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .success {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .progress {
+            color: #FF6B35;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🛍️ Add 50+ Products to E-Bazaar</h1>
+    <p style="text-align: center; color: #666;">Click the button below to populate your Firebase database with 50+
+        sample products across multiple categories</p>
+
+    <button class="btn" onclick="addProducts()">Add All Products</button>
+
+    <div id="status"></div>
+
+    <script type="module">
+        import { db } from './js/config.js';
+        import { collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
+
+        window.addProducts = async function () {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = '<p class="progress">Adding products...</p>';
+
+            const products = [
+                // FOOTWEAR (10 products)
+                {
+                    name: "Rambo White Sneakers",
+                    description: "Latest trendy white sneakers for women with comfortable sole",
+                    price: 599,
+                    originalPrice: 4900,
+                    discount: 87,
+                    category: "Footwear",
+                    brand: "Rambo",
+                    stock: "Only few left",
+                    image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "URBANBOX Men's Sneakers",
+                    description: "Premium white sneakers for men with cushioned support",
+                    price: 330,
+                    originalPrice: 999,
+                    discount: 66,
+                    category: "Footwear",
+                    brand: "URBANBOX",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Running Shoes Pro",
+                    description: "Professional running shoes with air cushion technology",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Footwear",
+                    brand: "SportMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Classic Canvas Shoes",
+                    description: "Comfortable canvas shoes for everyday wear",
+                    price: 449,
+                    originalPrice: 1200,
+                    discount: 62,
+                    category: "Footwear",
+                    brand: "Casual",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Formal Leather Shoes",
+                    description: "Premium leather formal shoes for office wear",
+                    price: 1899,
+                    originalPrice: 3999,
+                    discount: 52,
+                    category: "Footwear",
+                    brand: "Executive",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Sports Training Shoes",
+                    description: "High-performance training shoes for gym and sports",
+                    price: 999,
+                    originalPrice: 2499,
+                    discount: 60,
+                    category: "Footwear",
+                    brand: "FitPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Casual Loafers",
+                    description: "Comfortable slip-on loafers for casual outings",
+                    price: 799,
+                    originalPrice: 1899,
+                    discount: 57,
+                    category: "Footwear",
+                    brand: "Comfort",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "High-Top Sneakers",
+                    description: "Stylish high-top sneakers with ankle support",
+                    price: 1199,
+                    originalPrice: 2799,
+                    discount: 57,
+                    category: "Footwear",
+                    brand: "StreetStyle",
+                    stock: "Only few left",
+                    image: "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Slip-On Sneakers",
+                    description: "Easy slip-on sneakers for quick wear",
+                    price: 699,
+                    originalPrice: 1599,
+                    discount: 56,
+                    category: "Footwear",
+                    brand: "QuickFit",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Hiking Boots",
+                    description: "Durable hiking boots for outdoor adventures",
+                    price: 2499,
+                    originalPrice: 4999,
+                    discount: 50,
+                    category: "Footwear",
+                    brand: "Adventure",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?w=500&h=500&fit=crop"
+                },
+
+                // ELECTRONICS (12 products)
+                {
+                    name: "Wireless Bluetooth Headphones",
+                    description: "Premium noise-cancelling headphones with 40hr battery life",
+                    price: 2999,
+                    originalPrice: 7999,
+                    discount: 62,
+                    category: "Electronics",
+                    brand: "AudioPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Wireless Gaming Mouse",
+                    description: "RGB gaming mouse with precision tracking and programmable buttons",
+                    price: 1499,
+                    originalPrice: 3499,
+                    discount: 57,
+                    category: "Electronics",
+                    brand: "GameTech",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Mechanical Keyboard RGB",
+                    description: "RGB backlit mechanical keyboard with blue switches",
+                    price: 3499,
+                    originalPrice: 7999,
+                    discount: 56,
+                    category: "Electronics",
+                    brand: "KeyMaster",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Wireless Earbuds Pro",
+                    description: "True wireless earbuds with active noise cancellation",
+                    price: 1999,
+                    originalPrice: 4999,
+                    discount: 60,
+                    category: "Electronics",
+                    brand: "SoundMax",
+                    stock: "Only few left",
+                    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Portable Bluetooth Speaker",
+                    description: "Waterproof portable speaker with 360° sound",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Electronics",
+                    brand: "BassBoost",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Smartwatch Fitness Tracker",
+                    description: "Advanced fitness tracker with heart rate monitor and GPS",
+                    price: 2499,
+                    originalPrice: 5999,
+                    discount: 58,
+                    category: "Electronics",
+                    brand: "FitWatch",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "USB-C Hub 7-in-1",
+                    description: "Multi-port USB-C hub with HDMI, USB 3.0, and SD card reader",
+                    price: 1899,
+                    originalPrice: 3999,
+                    discount: 52,
+                    category: "Electronics",
+                    brand: "TechHub",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Power Bank 20000mAh",
+                    description: "Fast charging power bank with dual USB ports",
+                    price: 1599,
+                    originalPrice: 3499,
+                    discount: 54,
+                    category: "Electronics",
+                    brand: "ChargeMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Webcam HD 1080p",
+                    description: "Full HD webcam with auto-focus and built-in microphone",
+                    price: 2299,
+                    originalPrice: 4999,
+                    discount: 54,
+                    category: "Electronics",
+                    brand: "StreamCam",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1587825140708-dfaf72ae4b04?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Phone Stand Adjustable",
+                    description: "Aluminum phone stand with 360° rotation",
+                    price: 599,
+                    originalPrice: 1299,
+                    discount: 53,
+                    category: "Electronics",
+                    brand: "StandPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Laptop Cooling Pad",
+                    description: "RGB cooling pad with 6 fans for laptops up to 17 inches",
+                    price: 1199,
+                    originalPrice: 2499,
+                    discount: 52,
+                    category: "Electronics",
+                    brand: "CoolTech",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Ring Light LED",
+                    description: "10-inch LED ring light with tripod stand for photography",
+                    price: 1799,
+                    originalPrice: 3999,
+                    discount: 55,
+                    category: "Electronics",
+                    brand: "LightPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=500&h=500&fit=crop"
+                },
+
+                // ACCESSORIES (10 products)
+                {
+                    name: "Leather Wallet Premium",
+                    description: "Genuine leather wallet with RFID protection and multiple card slots",
+                    price: 1499,
+                    originalPrice: 3499,
+                    discount: 57,
+                    category: "Accessories",
+                    brand: "LeatherCraft",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1627123424574-724758594e93?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Polarized Sunglasses",
+                    description: "UV400 protection sunglasses with metal frame",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Accessories",
+                    brand: "SunShield",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Designer Watch Analog",
+                    description: "Elegant stainless steel watch with leather strap",
+                    price: 3499,
+                    originalPrice: 7999,
+                    discount: 56,
+                    category: "Accessories",
+                    brand: "TimeClass",
+                    stock: "Only few left",
+                    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Canvas Backpack",
+                    description: "Vintage canvas backpack with laptop compartment",
+                    price: 1899,
+                    originalPrice: 3999,
+                    discount: 52,
+                    category: "Accessories",
+                    brand: "TravelPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Leather Belt Classic",
+                    description: "Reversible leather belt with automatic buckle",
+                    price: 799,
+                    originalPrice: 1899,
+                    discount: 57,
+                    category: "Accessories",
+                    brand: "BeltMaster",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1624222247344-550fb60583bb?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Crossbody Bag",
+                    description: "Stylish crossbody bag with adjustable strap",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Accessories",
+                    brand: "FashionBag",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Baseball Cap",
+                    description: "Adjustable baseball cap with embroidered logo",
+                    price: 499,
+                    originalPrice: 1199,
+                    discount: 58,
+                    category: "Accessories",
+                    brand: "CapStyle",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Scarf Woolen",
+                    description: "Soft woolen scarf for winter season",
+                    price: 699,
+                    originalPrice: 1599,
+                    discount: 56,
+                    category: "Accessories",
+                    brand: "WarmWear",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Hand Gloves Leather",
+                    description: "Premium leather gloves with touchscreen compatibility",
+                    price: 899,
+                    originalPrice: 1999,
+                    discount: 55,
+                    category: "Accessories",
+                    brand: "GloveMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1588117305388-c2631a279f82?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Tie Silk Premium",
+                    description: "Handcrafted silk tie for formal occasions",
+                    price: 599,
+                    originalPrice: 1499,
+                    discount: 60,
+                    category: "Accessories",
+                    brand: "FormalWear",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1589756823695-278bc8f9f1b9?w=500&h=500&fit=crop"
+                },
+
+                // HOME & LIVING (10 products)
+                {
+                    name: "Ceramic Coffee Mug Set",
+                    description: "Set of 4 handcrafted ceramic mugs in vibrant colors",
+                    price: 999,
+                    originalPrice: 2499,
+                    discount: 60,
+                    category: "Home",
+                    brand: "HomeCraft",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Scented Candle Set",
+                    description: "Luxury aromatherapy candles with natural soy wax - Pack of 3",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Home",
+                    brand: "AromaLux",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1602874801006-96e0b5a92f5e?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Throw Pillow Covers",
+                    description: "Set of 2 premium cotton pillow covers with modern design",
+                    price: 699,
+                    originalPrice: 1599,
+                    discount: 56,
+                    category: "Home",
+                    brand: "ComfortHome",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Wall Clock Modern",
+                    description: "Silent wall clock with minimalist design",
+                    price: 1499,
+                    originalPrice: 3499,
+                    discount: 57,
+                    category: "Home",
+                    brand: "TimeDecor",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "LED Table Lamp",
+                    description: "Adjustable LED desk lamp with USB charging port",
+                    price: 2299,
+                    originalPrice: 4999,
+                    discount: 54,
+                    category: "Home",
+                    brand: "LightHome",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Photo Frame Set",
+                    description: "Set of 5 wooden photo frames in different sizes",
+                    price: 899,
+                    originalPrice: 1999,
+                    discount: 55,
+                    category: "Home",
+                    brand: "MemoryFrame",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Bedsheet Cotton",
+                    description: "Premium cotton bedsheet with 2 pillow covers - King size",
+                    price: 1799,
+                    originalPrice: 3999,
+                    discount: 55,
+                    category: "Home",
+                    brand: "SleepWell",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Curtains Blackout",
+                    description: "Blackout curtains for bedroom - 2 panels",
+                    price: 2499,
+                    originalPrice: 4999,
+                    discount: 50,
+                    category: "Home",
+                    brand: "WindowDecor",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1631889993959-41b4e9c6e3c5?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Storage Basket Set",
+                    description: "Set of 3 woven storage baskets with handles",
+                    price: 1199,
+                    originalPrice: 2699,
+                    discount: 55,
+                    category: "Home",
+                    brand: "OrganizePro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Doormat Coir",
+                    description: "Natural coir doormat with anti-slip backing",
+                    price: 599,
+                    originalPrice: 1299,
+                    discount: 53,
+                    category: "Home",
+                    brand: "EntryMat",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?w=500&h=500&fit=crop"
+                },
+
+                // SPORTS & FITNESS (10 products)
+                {
+                    name: "Yoga Mat Premium",
+                    description: "Non-slip eco-friendly yoga mat with carrying strap - 6mm thick",
+                    price: 1499,
+                    originalPrice: 3499,
+                    discount: 57,
+                    category: "Sports",
+                    brand: "YogaPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Resistance Bands Set",
+                    description: "Set of 5 resistance bands with different strength levels",
+                    price: 899,
+                    originalPrice: 1999,
+                    discount: 55,
+                    category: "Sports",
+                    brand: "FitBand",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Water Bottle Insulated",
+                    description: "Stainless steel insulated water bottle - 750ml",
+                    price: 799,
+                    originalPrice: 1799,
+                    discount: 55,
+                    category: "Sports",
+                    brand: "HydroMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Gym Duffle Bag",
+                    description: "Spacious gym bag with shoe compartment and water bottle holder",
+                    price: 1999,
+                    originalPrice: 4499,
+                    discount: 55,
+                    category: "Sports",
+                    brand: "GymGear",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Jump Rope Speed",
+                    description: "Adjustable speed jump rope with counter and ball bearings",
+                    price: 499,
+                    originalPrice: 1199,
+                    discount: 58,
+                    category: "Sports",
+                    brand: "JumpFit",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1601422407692-ec4eeec1d9b3?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Dumbbells Set",
+                    description: "Adjustable dumbbells set - 2.5kg to 25kg per hand",
+                    price: 3999,
+                    originalPrice: 7999,
+                    discount: 50,
+                    category: "Sports",
+                    brand: "PowerLift",
+                    stock: "Only few left",
+                    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Gym Gloves",
+                    description: "Breathable gym gloves with wrist support",
+                    price: 699,
+                    originalPrice: 1599,
+                    discount: 56,
+                    category: "Sports",
+                    brand: "GripMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Foam Roller",
+                    description: "High-density foam roller for muscle recovery",
+                    price: 899,
+                    originalPrice: 1999,
+                    discount: 55,
+                    category: "Sports",
+                    brand: "RecoverPro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1598971639058-fab3c3109a00?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Skipping Mat",
+                    description: "Anti-slip exercise mat for skipping and cardio",
+                    price: 799,
+                    originalPrice: 1799,
+                    discount: 55,
+                    category: "Sports",
+                    brand: "CardioMat",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Sports Headband",
+                    description: "Sweat-absorbing sports headband - Pack of 3",
+                    price: 399,
+                    originalPrice: 999,
+                    discount: 60,
+                    category: "Sports",
+                    brand: "SweatBand",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&h=500&fit=crop"
+                },
+
+                // BAGS & LUGGAGE (8 products)
+                {
+                    name: "Travel Backpack 40L",
+                    description: "Large capacity travel backpack with laptop compartment",
+                    price: 2499,
+                    originalPrice: 5499,
+                    discount: 54,
+                    category: "Bags",
+                    brand: "TravelMax",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Laptop Bag 15.6 inch",
+                    description: "Professional laptop bag with multiple compartments",
+                    price: 1799,
+                    originalPrice: 3999,
+                    discount: 55,
+                    category: "Bags",
+                    brand: "OfficePro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Trolley Bag 24 inch",
+                    description: "Hard-shell trolley bag with 360° wheels",
+                    price: 3999,
+                    originalPrice: 7999,
+                    discount: 50,
+                    category: "Bags",
+                    brand: "LuggagePro",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Messenger Bag",
+                    description: "Canvas messenger bag with adjustable shoulder strap",
+                    price: 1299,
+                    originalPrice: 2999,
+                    discount: 56,
+                    category: "Bags",
+                    brand: "UrbanBag",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Tote Bag Canvas",
+                    description: "Eco-friendly canvas tote bag with zipper closure",
+                    price: 899,
+                    originalPrice: 1999,
+                    discount: 55,
+                    category: "Bags",
+                    brand: "EcoBag",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Waist Bag",
+                    description: "Compact waist bag for travel and outdoor activities",
+                    price: 699,
+                    originalPrice: 1599,
+                    discount: 56,
+                    category: "Bags",
+                    brand: "TravelLight",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1590739225017-e26d0d43e1a9?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "School Backpack",
+                    description: "Durable school backpack with multiple pockets",
+                    price: 1199,
+                    originalPrice: 2699,
+                    discount: 55,
+                    category: "Bags",
+                    brand: "StudentBag",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=500&fit=crop"
+                },
+                {
+                    name: "Camera Bag",
+                    description: "Padded camera bag with customizable dividers",
+                    price: 1999,
+                    originalPrice: 4499,
+                    discount: 55,
+                    category: "Bags",
+                    brand: "PhotoGear",
+                    stock: "In Stock",
+                    image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&h=500&fit=crop"
+                }
+            ];
+
+            try {
+                // Check if products already exist
+                const querySnapshot = await getDocs(collection(db, 'products'));
+                if (querySnapshot.size > 0) {
+                    const confirmClear = confirm(`Database already has ${querySnapshot.size} products. Do you want to add more products anyway?`);
+                    if (!confirmClear) {
+                        statusDiv.innerHTML = '<p class="error">⚠️ Operation cancelled by user.</p>';
+                        return;
+                    }
+                }
+
+                let added = 0;
+                for (const product of products) {
+                    await addDoc(collection(db, 'products'), product);
+                    added++;
+                    statusDiv.innerHTML = `<p class="progress">Adding products... ${added}/${products.length}</p>`;
+                }
+
+                statusDiv.innerHTML = `
+          <p class="success">✅ Successfully added ${added} products to Firebase!</p>
+          <p><strong>Categories:</strong></p>
+          <ul>
+            <li>Footwear: 10 products</li>
+            <li>Electronics: 12 products</li>
+            <li>Accessories: 10 products</li>
+            <li>Home & Living: 10 products</li>
+            <li>Sports & Fitness: 10 products</li>
+            <li>Bags & Luggage: 8 products</li>
+          </ul>
+          <p>You can now browse them on the <a href="index.html" style="color: #FF6B35; font-weight: 600;">main page</a>.</p>
+        `;
+            } catch (error) {
+                statusDiv.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+                console.error('Error adding products:', error);
+            }
+        };
+    </script>
+</body>
+
+</html>
